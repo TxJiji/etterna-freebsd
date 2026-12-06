@@ -176,8 +176,6 @@ Users of Linux/FreeBSD be aware that the game builds on the `Debug` target by de
 
 Currently, Crashpad is untested for FreeBSD, and it is highly recommended that you disable it via -DWITH_CRASHPAD=OFF.
 
-Discord SDK is unsupported and is disabled automatically for FreeBSD systems.
-
 #### Sample CMake Commands
 
 **⚠️ Note**: You likely want to include `-DCMAKE_BUILD_TYPE=Release` when running `cmake`. This results in a smaller build that will often perform much better.
