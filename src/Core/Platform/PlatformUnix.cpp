@@ -268,7 +268,7 @@ Dimensions
 getWindowDimensions()
 {
 	auto width = static_cast<unsigned>(PREFSMAN->m_iDisplayHeight *
-									PREFSMAN->m_fDisplayAspectRatio);
+								   PREFSMAN->m_fDisplayAspectRatio);
 	auto height = static_cast<unsigned>(PREFSMAN->m_iDisplayHeight);
 	return { width, height };
 }
@@ -300,7 +300,7 @@ openWebsite(const std::string& url)
 	while ((index = url_escaped.find('"', index)) != std::string::npos) {
 		url_escaped.replace(
 		  index, 1, "\\\""); // `1` is the length of the old `"`.
-		index += 2;                      // `2` is the length of the new `\"`.
+		index += 2;			 // `2` is the length of the new `\"`.
 	}
 
 	// xgd-open is the most portable command. Use in popular desktop
