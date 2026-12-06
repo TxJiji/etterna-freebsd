@@ -182,7 +182,7 @@ Currently, Crashpad is untested for FreeBSD, and it is highly recommended that y
 
 ```bash
 cmake -G "Ninja" ..                                                             # Unix Ninja
-cmake -G "Unix Makefiles" ..                            						# Unix Makefiles
+cmake -G "Unix Makefiles" ..                            			# Unix Makefiles
 cmake -G "Visual Studio 16 2019" -A Win32 ..                                    # 32bit Windows
 cmake -G "Visual Studio 16 2019" -A x64 ..                                      # 64bit Windows
 cmake -DOPENSSL_ROOT_DIR="/usr/local/opt/openssl" -G "Xcode" ..                 # macOS Xcode
