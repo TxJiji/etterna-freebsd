@@ -238,7 +238,7 @@ getCpuHash()
 	return val;
 }
 
-#else  // !DARWIN && FREEBSD
+#else  // !DARWIN
 
 #if defined(__x86_64__) || defined(__i386__)
 
