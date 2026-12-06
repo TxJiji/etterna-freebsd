@@ -17,8 +17,7 @@ Interested in contributing to Etterna? This guide is the place to start!
   - [GUI Project Generation](#gui-project-generation)
 - [Compiling](#compiling)
   - [Ninja](#ninja)
-  - [Linux](#linux)
-  - [FreeBSD](#freebsd)
+  - [Unix](#unix)
   - [macOS](#macos)
   - [Windows](#windows)
 - [Distribution](#distribution)
@@ -38,7 +37,7 @@ you're going to need to start compiling. Etterna is cross-platform on Linux, mac
 Here are some commands for current developers and contributors to get started. More are listed at [Sample CMake Commands](#sample-cmake-commands).
 
 ```bash
-cmake -G "Unix Makefiles" ..                                     # Linux
+cmake -G "Unix Makefiles" ..                                     # Unix
 cmake -G "Visual Studio 16 2019" ..                              # Windows
 cmake -DOPENSSL_ROOT_DIR="/usr/local/opt/openssl" -G "Xcode" ..  # macOS
 ```
@@ -62,7 +61,7 @@ to the SDK's root directory [for CMake to find](https://cmake.org/cmake/help/lat
 
 `pkg install libX11 libXrandr curl libGLU mesa-libs libogg`
 
-**NOTE**: while alsa-lib, pulseaudio and jackit does exist as linux dependencies, FreeBSD uses the OSS as their audio drivers and the project does provide support for them, so you can ignore them entirely.
+**NOTE**: Etterna has OSS audio driver support. 
 
 ### Linux Dependencies
 
@@ -156,13 +155,13 @@ cmake -DOPENSSL_ROOT_DIR="SSL_DIRECTORY" -DWITH_CRASHPAD=OFF -G "GENERATOR" -A "
 We actively support the following CMake generators
 
 - macOS: `Ninja`, `Xcode`, `Unix Makefiles`
-- Linux/FreeBSD: `Ninja`, `Unix Makefiles`
+- Unix: `Ninja`, `Unix Makefiles`
 - Windows: `Ninja`, `Visual Studio 16 2019`, `Visual Studio 17 2022`
 
 For the `OPENSSL_ROOT_DIR` parameter, set the directory for where ever the openssl root directory is located. Here are possible options
 
 - macOS: `/usr/local/opt/openssl` or otherwise depending on your setup (if you're using HomeBrew, MacPorts or installed in from source)
-- Linux/FreeBSD: This parameter is not necessary. (CMake can find it on it's own)
+- Unix: This parameter is not necessary. (CMake can find it on it's own)
 - Windows: CMake writes files to find the version of OpenSSL linked above. If that version is installed, it should not be necessary to specify this variable (unless you have OpenSSL installed in a non-standard location, in which case, you should set OPENSSL_ROOT_DIR to that location)
 
 Users building without Crashpad may choose to add the `-DWITH_CRASHPAD=OFF` option at the beginning of the command.
@@ -173,17 +172,19 @@ Users of Linux/FreeBSD be aware that the game builds on the `Debug` target by de
 - `-DCMAKE_BUILD_TYPE=RelWithDebInfo` - Builds Release binary with symbols, useful for debugging if any issues arise, almost same as Release otherwise.
 
 #### FreeBSD Notes
-Currently, Crashpad is untested for FreeBSD, and it is highly recommended that you disable it via -DWITH_CRASHPAD=OFF. This is the only option that you need to run with cmake.
+**IMPORTANT**: You need to set -DWITH_VULKAN_LINUX_EXTRAS=ON to avoid SPVTools linker errors.
 
-Discord SDK is unsupported for obvious reasons (closed-source; no binaries for FreeBSD).
+Currently, Crashpad is untested for FreeBSD, and it is highly recommended that you disable it via -DWITH_CRASHPAD=OFF.
+
+Discord SDK is unsupported and is disabled automatically for FreeBSD systems.
 
 #### Sample CMake Commands
 
 **⚠️ Note**: You likely want to include `-DCMAKE_BUILD_TYPE=Release` when running `cmake`. This results in a smaller build that will often perform much better.
 
 ```bash
-cmake -G "Ninja" ..                                                             # Linux/FreeBSD Ninja
-cmake -G "Unix Makefiles" ..                            						# Linux/FreeBSD Makefiles
+cmake -G "Ninja" ..                                                             # Unix Ninja
+cmake -G "Unix Makefiles" ..                            						# Unix Makefiles
 cmake -G "Visual Studio 16 2019" -A Win32 ..                                    # 32bit Windows
 cmake -G "Visual Studio 16 2019" -A x64 ..                                      # 64bit Windows
 cmake -DOPENSSL_ROOT_DIR="/usr/local/opt/openssl" -G "Xcode" ..                 # macOS Xcode
@@ -233,11 +234,7 @@ To install ninja, use one of the following commands
 
 To start compiling, run the cmake command with the Ninja generator, then run `ninja`.
 
-### FreeBSD
-
-Same thing as Linux, run `make` or `ninja`.
-
-### Linux
+### Unix
 
 Run `make` or `ninja` corresponding to the CMake generator you used.
 
