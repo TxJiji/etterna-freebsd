@@ -17,9 +17,9 @@
 
 Etterna is a cross-platform rhythm game similar to [Dance Dance Revolution](https://en.wikipedia.org/wiki/Dance_Dance_Revolution). It started as a fork of [StepMania 5](https://github.com/stepmania/stepmania) (v5.0.12), with a focus on keyboard players. Over time, Etterna evolved into its own game, with in-game multiplayer, the online scoreboard [Etterna Online](https://etternaonline.com/), and a community of over 4,000 players.
 
-This fork attempts to port the game into FreeBSD without having a Linuxulator. To learn more, head to the [Building](#Building) section. 
+This fork attempts to port the game into FreeBSD without having a Linuxulator. To compile it, head to the [Building](#Building) section.
 
-**Note**: this is experimental and may contain bugs.
+**Note**: This is experimental and may contain bugs.
 
 ## Table of Contents
 
