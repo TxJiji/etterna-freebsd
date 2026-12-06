@@ -12,7 +12,14 @@
 
 #include <X11/Xlib.h>
 #include <sys/utsname.h>
+
+#if defined(__FreeBSD__)
+#include <sys/types.h>
+#include <sys/sysctl.h>
+#else // LINUX
 #include <sys/sysinfo.h>
+#endif
+
 #include <unistd.h>
 #include <cxxabi.h> // For UnexpectedExceptionHandler
 
@@ -113,6 +120,17 @@ __assert_perror_fail(int errnum,
 	  ssprintf("Assertion failure: %s: %s", function, strerror(errnum));
 	sm_crash(strerror(errnum));
 }
+
+/* FreeBSD's libc doesn't provide __assert_fail and __assert_perror_fail calls.
+ * We have to use assert() macro instead. */
+
+#if defined(__FreeBSD__)
+void __assert(const char* function, const char* file,
+			 int line, const char* assertion)
+{
+    __assert_fail(assertion, file, line, function);
+}
+#endif
 }
 
 namespace Core::Platform {
@@ -175,6 +193,33 @@ getKernel()
 	return fmt::format("{} {}", info.sysname, info.release);
 }
 
+#if defined(__FreeBSD__)
+std::size_t
+getSystemMemory()
+{
+	unsigned long physmem = 0;
+	std::size_t len = sizeof(physmem);
+	if (sysctlbyname("hw.physmem", &physmem, &len, nullptr, 0) != 0)
+		return 0;
+	return static_cast<std::size_t>(physmem);
+}
+
+std::string
+getSystemCPU()
+{
+	std::size_t len = 0;
+	if (sysctlbyname("hw.model", nullptr, &len, nullptr, 0) != 0 || len == 0)
+		return "Unknown";
+
+	std::string model(len, '\0');
+	if (sysctlbyname("hw.model", model.data(), &len, nullptr, 0) != 0)
+		return "Unknown";
+
+	// drop the trailing NUL that sysctl includes
+	model.resize(std::strlen(model.c_str()));
+	return model.empty() ? "Unknown" : model;
+}
+#else // LINUX
 std::size_t
 getSystemMemory()
 {
@@ -199,6 +244,7 @@ getSystemCPU()
 	}
 	return "Unknown";
 }
+#endif
 
 std::string
 getSystemGPU()
@@ -222,7 +268,7 @@ Dimensions
 getWindowDimensions()
 {
 	auto width = static_cast<unsigned>(PREFSMAN->m_iDisplayHeight *
-									   PREFSMAN->m_fDisplayAspectRatio);
+									PREFSMAN->m_fDisplayAspectRatio);
 	auto height = static_cast<unsigned>(PREFSMAN->m_iDisplayHeight);
 	return { width, height };
 }
@@ -254,7 +300,7 @@ openWebsite(const std::string& url)
 	while ((index = url_escaped.find('"', index)) != std::string::npos) {
 		url_escaped.replace(
 		  index, 1, "\\\""); // `1` is the length of the old `"`.
-		index += 2;			 // `2` is the length of the new `\"`.
+		index += 2;                      // `2` is the length of the new `\"`.
 	}
 
 	// xgd-open is the most portable command. Use in popular desktop
@@ -377,6 +423,20 @@ setCursorVisible(bool value)
 	}
 }
 
+#if defined(__FreeBSD__)
+ghc::filesystem::path
+getExecutableDirectory()
+{
+	int mib[4] = { CTL_KERN, KERN_PROC, KERN_PROC_PATHNAME, -1 };
+	char locationBuffer[PATH_MAX] = { 0 };
+	std::size_t len = sizeof(locationBuffer);
+
+	if (sysctl(mib, 4, locationBuffer, &len, nullptr, 0) != 0)
+		return "";
+
+	return ghc::filesystem::path(locationBuffer).parent_path();
+}
+#else // LINUX
 ghc::filesystem::path
 getExecutableDirectory()
 {
@@ -397,6 +457,7 @@ getExecutableDirectory()
 
 	return locationBuffer;
 }
+#endif
 
 ghc::filesystem::path
 getAppDirectory()
